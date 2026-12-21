@@ -1,0 +1,739 @@
+{
+  "check_capabilities": {
+    "description": "Detect installed binaries, FFmpeg filters/encoders, Python modules, API key presence (never values), and pick one route per capability.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "job_dir": {
+          "type": "string"
+        },
+        "have_skills": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "job_init": {
+    "description": "Initialize a job manifest (job.json) with SHA-256 hashes of read-only original media.",
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "job_dir"
+      ],
+      "properties": {
+        "job_dir": {
+          "type": "string",
+          "minLength": 1
+        },
+        "platform": {
+          "type": "string"
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "job_status": {
+    "description": "Read current pipeline stage statuses and render counts for a job.",
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "job_dir"
+      ],
+      "properties": {
+        "job_dir": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "job_resume": {
+    "description": "Re-verify SHA-256 hashes of originals and stage artifacts, mark stale stages, and return the next stage to run.",
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "job_dir"
+      ],
+      "properties": {
+        "job_dir": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "inspect_media": {
+    "description": "Probe media file metadata (codecs, dimensions, rotation, CFR/VFR, HDR transfer, duration, audio stream, optional contact sheet).",
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "media_path"
+      ],
+      "properties": {
+        "media_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sheet_path": {
+          "type": "string"
+        },
+        "sheet_fps": {
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 5.0
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "transcribe_audio": {
+    "description": "Transcribe speech with word-level timestamps using the first available engine (faster-whisper, whisper.cpp, or explicit cloud provider).",
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "media_path",
+        "output_path"
+      ],
+      "properties": {
+        "media_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "output_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "language": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "model": {
+          "type": "string"
+        },
+        "prompt": {
+          "type": "string"
+        },
+        "provider": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "faster-whisper",
+            "whisper.cpp",
+            "groq",
+            "openai"
+          ]
+        },
+        "task": {
+          "type": "string",
+          "enum": [
+            "transcribe",
+            "translate"
+          ]
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "analyze_script": {
+    "description": "Score opening hook, classify hook formula, detect AI tells/em dashes, compute WPM/beats, check CTA keyword, and suggest reel format A1-A13.",
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "text"
+      ],
+      "properties": {
+        "text": {
+          "type": "string",
+          "minLength": 1
+        },
+        "duration_sec": {
+          "type": "number",
+          "minimum": 0.1
+        },
+        "cta_keyword": {
+          "type": "string"
+        },
+        "has_speaker": {
+          "type": "boolean"
+        },
+        "has_music": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "generate_edit_plan": {
+    "description": "Build a structured edit plan (plan.json + optional plan.md), keep-list, and EDL from word timings and editorial preferences.",
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "clip_path",
+        "words_path",
+        "output_plan_path"
+      ],
+      "properties": {
+        "clip_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "words_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "output_plan_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "output_md_path": {
+          "type": "string"
+        },
+        "platform": {
+          "type": "string"
+        },
+        "pace": {
+          "type": "string",
+          "enum": [
+            "punchy",
+            "tight",
+            "calm"
+          ]
+        },
+        "format_id": {
+          "type": "string",
+          "pattern": "^A(1[0-3]|[1-9])$"
+        },
+        "cta_keyword": {
+          "type": "string"
+        },
+        "has_music": {
+          "type": "boolean"
+        },
+        "zoom": {
+          "type": "number",
+          "minimum": 1.0,
+          "maximum": 1.9
+        },
+        "zoom_every": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "detect_scenes": {
+    "description": "Detect scene cuts (scdet) and silence intervals (silencedetect) in a media file.",
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "media_path"
+      ],
+      "properties": {
+        "media_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scene_threshold": {
+          "type": "number",
+          "minimum": 1.0,
+          "maximum": 100.0
+        },
+        "silence_db": {
+          "type": "number",
+          "maximum": 0.0
+        },
+        "silence_min_sec": {
+          "type": "number",
+          "minimum": 0.02
+        },
+        "output_path": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "cut_video": {
+    "description": "Normalize to target CFR frame if needed and apply keep-list jump cuts with optional face-centered punch-ins using a single atomic FFmpeg encode.",
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "input_path",
+        "keep_or_punch_path",
+        "output_path"
+      ],
+      "properties": {
+        "input_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "keep_or_punch_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "output_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "platform": {
+          "type": "string"
+        },
+        "zoom": {
+          "type": "number",
+          "minimum": 1.0,
+          "maximum": 1.9
+        },
+        "zoom_every": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "cx": {
+          "type": "number",
+          "minimum": 0.0,
+          "maximum": 1.0
+        },
+        "cy": {
+          "type": "number",
+          "minimum": 0.0,
+          "maximum": 1.0
+        },
+        "crf": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 51
+        },
+        "preset": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "track_face": {
+    "description": "Analyze speaker face positions over time (MediaPipe BlazeFace or OpenCV Haar fallback), compute punch-in centers, or calculate behind-head word y.",
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "action"
+      ],
+      "properties": {
+        "action": {
+          "type": "string",
+          "enum": [
+            "analyze",
+            "centers",
+            "headtop"
+          ]
+        },
+        "video_path": {
+          "type": "string"
+        },
+        "face_json_path": {
+          "type": "string"
+        },
+        "keep_json_path": {
+          "type": "string"
+        },
+        "output_path": {
+          "type": "string"
+        },
+        "fps": {
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 30.0
+        },
+        "zoom": {
+          "type": "number",
+          "minimum": 1.0,
+          "maximum": 1.9
+        },
+        "zoom_every": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "font_size": {
+          "type": "number",
+          "minimum": 10
+        },
+        "t0": {
+          "type": "number",
+          "minimum": 0
+        },
+        "t1": {
+          "type": "number",
+          "minimum": 0
+        },
+        "allow_model_download": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "synchronize_audio": {
+    "description": "Analyze music beat grid, align downbeat to payoff time, snap non-word-anchored events, check rhythm, or mix/duck music + SFX onto voice.",
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "action"
+      ],
+      "properties": {
+        "action": {
+          "type": "string",
+          "enum": [
+            "analyze",
+            "align",
+            "snap",
+            "rhythm",
+            "mix"
+          ]
+        },
+        "audio_path": {
+          "type": "string"
+        },
+        "video_path": {
+          "type": "string"
+        },
+        "beats_json_path": {
+          "type": "string"
+        },
+        "events_json_path": {
+          "type": "string"
+        },
+        "keep_json_path": {
+          "type": "string"
+        },
+        "sfx_cues": {
+          "type": "array"
+        },
+        "output_path": {
+          "type": "string"
+        },
+        "hit_sec": {
+          "type": "number",
+          "minimum": 0
+        },
+        "music_start_sec": {
+          "type": "number",
+          "minimum": 0
+        },
+        "music_in_sec": {
+          "type": "number",
+          "minimum": 0
+        },
+        "music_volume": {
+          "type": "number",
+          "minimum": 0.0,
+          "maximum": 2.0
+        },
+        "max_snap_sec": {
+          "type": "number",
+          "minimum": 0.0,
+          "maximum": 0.5
+        },
+        "snap_to": {
+          "type": "string",
+          "enum": [
+            "beat",
+            "downbeat",
+            "half"
+          ]
+        },
+        "denoise": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "generate_captions": {
+    "description": "Generate ASS, SRT, and/or Remotion word-JSON captions from word timestamps respecting safe-zone presets and styling.",
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "words_path",
+        "output_path"
+      ],
+      "properties": {
+        "words_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "output_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "format": {
+          "type": "string",
+          "enum": [
+            "ass",
+            "srt",
+            "remotion_json"
+          ]
+        },
+        "style": {
+          "type": "string"
+        },
+        "platform": {
+          "type": "string"
+        },
+        "words_per_chunk": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12
+        },
+        "burn_onto_video": {
+          "type": "string"
+        },
+        "burned_output_path": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "generate_motion_graphics": {
+    "description": "Generate format-specific overlays or compositions (growing bar chart, timed hook/text, rotated card, loop cover, or Remotion project scaffold).",
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "kind",
+        "output_path"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "bars_chart",
+            "text_window",
+            "card_overlay",
+            "loop_cover",
+            "remotion_scaffold"
+          ]
+        },
+        "output_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "input_path": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object"
+        },
+        "platform": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "render_video": {
+    "description": "Render or normalize a video segment/composition using FFmpeg (or check Remotion scaffold when explicitly licensed).",
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "operation",
+        "output_path"
+      ],
+      "properties": {
+        "operation": {
+          "type": "string",
+          "enum": [
+            "normalize",
+            "blur_fill",
+            "split_screen",
+            "concat_copy",
+            "xfade",
+            "grade",
+            "burn_ass"
+          ]
+        },
+        "inputs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "output_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "platform": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "run_quality_check": {
+    "description": "Run the automated QA gate (spec, loudness, black/frozen/static/flash, ASS safe-zone & face overlap, A/V sync, Unicode-safe transcript diff, guide grep) and generate sheet.jpg + cutpairs.jpg.",
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "video_path"
+      ],
+      "properties": {
+        "video_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "job_dir": {
+          "type": "string"
+        },
+        "platform": {
+          "type": "string"
+        },
+        "ass_path": {
+          "type": "string"
+        },
+        "face_json_path": {
+          "type": "string"
+        },
+        "ref_video_path": {
+          "type": "string"
+        },
+        "keep_json_path": {
+          "type": "string"
+        },
+        "expected_words_path": {
+          "type": "string"
+        },
+        "final_words_path": {
+          "type": "string"
+        },
+        "allow_missing": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "hold_end_sec": {
+          "type": "number",
+          "minimum": 0
+        },
+        "max_static_sec": {
+          "type": "number",
+          "minimum": 0.5
+        },
+        "guide_dir": {
+          "type": "string"
+        },
+        "guide_color": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "fix_loudness": {
+    "description": "Apply two-pass loudnorm (-14 LUFS / -1.5 dBTP) copying video stream unchanged into a new non-overwriting output file.",
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "input_path",
+        "output_path"
+      ],
+      "properties": {
+        "input_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "output_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "platform": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "generate_cover": {
+    "description": "Extract a high-quality cover JPG at a chosen hook timestamp (and optional 3:4 grid-safe check crop).",
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "video_path",
+        "output_path"
+      ],
+      "properties": {
+        "video_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "output_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "timestamp_sec": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "export_final": {
+    "description": "Encode the final delivery MP4 (faststart, yuv420p, high profile, platform preset) without overwriting existing versions, optionally generating cover JPG and 720p phone copy.",
+    "inputSchema": {
+      "type": "object",
+      "required": [
+        "input_path",
+        "output_path"
+      ],
+      "properties": {
+        "input_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "output_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "platform": {
+          "type": "string"
+        },
+        "draft": {
+          "type": "boolean"
+        },
+        "cover_path": {
+          "type": "string"
+        },
+        "cover_time_sec": {
+          "type": "number",
+          "minimum": 0
+        },
+        "phone_copy_path": {
+          "type": "string"
+        },
+        "job_dir": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

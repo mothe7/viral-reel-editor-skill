@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "array",
+  "minItems": 1,
+  "items": {
+    "type": "object",
+    "required": [
+      "id",
+      "clip",
+      "in",
+      "out"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "minLength": 1
+      },
+      "clip": {
+        "type": "string",
+        "minLength": 1
+      },
+      "in": {
+        "type": "number",
+        "minimum": 0
+      },
+      "out": {
+        "type": "number",
+        "minimum": 0
+      },
+      "zoom": {
+        "type": "number",
+        "minimum": 1.0,
+        "maximum": 3.0
+      },
+      "cx": {
+        "type": "number",
+        "minimum": 0.0,
+        "maximum": 1.0
+      },
+      "cy": {
+        "type": "number",
+        "minimum": 0.0,
+        "maximum": 1.0
+      },
+      "line": {
+        "type": "string"
+      },
+      "reason": {
+        "type": "string"
+      }
+    },
+    "additionalProperties": true
+  }
+}

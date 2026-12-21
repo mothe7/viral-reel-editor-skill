@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "platform",
+    "format_id",
+    "hook",
+    "keep_list",
+    "edl"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string"
+    },
+    "platform": {
+      "type": "string",
+      "minLength": 1
+    },
+    "format_id": {
+      "type": "string",
+      "pattern": "^A(1[0-3]|[1-9])$"
+    },
+    "format_reason": {
+      "type": "string"
+    },
+    "hook": {
+      "type": "object",
+      "required": [
+        "text",
+        "type",
+        "score"
+      ],
+      "properties": {
+        "text": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        },
+        "score": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        }
+      }
+    },
+    "payoff_sec": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "target_duration_sec": {
+      "type": "number",
+      "minimum": 0
+    },
+    "cta": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "keep_list": {
+      "type": "array"
+    },
+    "edl": {
+      "type": "array"
+    },
+    "beats": {
+      "type": "array"
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "additionalProperties": true
+}

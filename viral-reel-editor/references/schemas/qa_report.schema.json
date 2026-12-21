@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "file",
+    "passed",
+    "fails",
+    "warns",
+    "checks",
+    "human_review_required"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string"
+    },
+    "file": {
+      "type": "string"
+    },
+    "passed": {
+      "type": "boolean"
+    },
+    "fix_from_stage": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "fails": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "warns": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "human_review_required": {
+      "type": "boolean"
+    },
+    "checks": {
+      "type": "array"
+    },
+    "look_at": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "additionalProperties": true
+}
